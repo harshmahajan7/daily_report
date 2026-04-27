@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-facade-xml type="demo">
+
+    <party.Party partyId="P100" partyTypeEnumId="PERSON" createdDate="2026-01-01 00:00:00.0"/>
+    <party.Person partyId="P100" firstName="Harsh" lastName="Mahajan" dateOfBirth="2002-01-01"/>
+
+    <party.Party partyId="G100" partyTypeEnumId="PARTY_GROUP" createdDate="2026-01-01 00:00:00.0"/>
+    <party.PartyGroup partyId="G100" groupName="Tech Corp" description="IT Company"/>
+
+    <party.ContactMech contactMechId="C100" contactMechTypeId="EMAIL" infoString="harsh@example.com" createdDate="2026-01-01 00:00:00.0"/>
+    <party.ContactMech contactMechId="C200" contactMechTypeId="TELECOM_NUMBER" infoString="9876543210" createdDate="2026-01-01 00:00:00.0"/>
+
+    <party.PartyContactMech partyId="P100" contactMechId="C100" fromDate="2026-01-01 00:00:00.0"/>
+    <party.PartyContactMech partyId="P100" contactMechId="C200" fromDate="2026-01-01 00:00:00.0"/>
+
+</entity-facade-xml>
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-facade-xml type="seed">
+
+    <moqui.basic.EnumerationType enumTypeId="PartyType"/>
+    <moqui.basic.Enumeration enumId="PERSON" enumTypeId="PartyType"/>
+    <moqui.basic.Enumeration enumId="PARTY_GROUP" enumTypeId="PartyType"/>
+
+    <moqui.basic.EnumerationType enumTypeId="ContactMechType"/>
+    <moqui.basic.Enumeration enumId="EMAIL" enumTypeId="ContactMechType"/>
+    <moqui.basic.Enumeration enumId="TELECOM_NUMBER" enumTypeId="ContactMechType"/>
+    <moqui.basic.Enumeration enumId="POSTAL_ADDRESS" enumTypeId="ContactMechType"/>
+
+</entity-facade-xml>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<entities xmlns="http://moqui.org/xsd/entity-definition-3.xsd">
+
+    <entity entity-name="ContactMech" package="party">
+        <field name="contactMechId" type="id" is-pk="true"/>
+        <field name="contactMechTypeId" type="id"/>
+        <field name="infoString" type="text-medium"/>
+        <field name="createdDate" type="date-time"/>
+    </entity>
+
+</entities>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<entities xmlns="http://moqui.org/xsd/entity-definition-3.xsd">
+
+    <entity entity-name="Party" package="party">
+        <field name="partyId" type="id" is-pk="true"/>
+        <field name="partyTypeEnumId" type="id"/>
+        <field name="createdDate" type="date-time"/>
+    </entity>
+
+</entities>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<entities xmlns="http://moqui.org/xsd/entity-definition-3.xsd">
+
+    <entity entity-name="Party" package="party">
+        <field name="partyId" type="id" is-pk="true"/>
+        <field name="partyTypeEnumId" type="id"/>
+        <field name="createdDate" type="date-time"/>
+    </entity>
+
+</entities>
+<?xml version="1.0" encoding="UTF-8"?>
+<entities xmlns="http://moqui.org/xsd/entity-definition-3.xsd">
+
+    <entity entity-name="PartyGroup" package="party">
+        <field name="partyId" type="id" is-pk="true"/>
+        <field name="groupName" type="text-medium"/>
+        <field name="description" type="text-medium"/>
+
+        <relationship type="one" related-entity-name="Party">
+            <key-map field-name="partyId"/>
+        </relationship>
+    </entity>
+
+</entities>
+<?xml version="1.0" encoding="UTF-8"?>
+<entities xmlns="http://moqui.org/xsd/entity-definition-3.xsd">
+
+    <entity entity-name="Person" package="party">
+        <field name="partyId" type="id" is-pk="true"/>
+        <field name="firstName" type="text-medium"/>
+        <field name="lastName" type="text-medium"/>
+        <field name="dateOfBirth" type="date"/>
+
+        <relationship type="one" related-entity-name="Party">
+            <key-map field-name="partyId"/>
+        </relationship>
+    </entity>
+
+</entities>
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd">
+
+    <!-- ================= TRANSITION ================= -->
+    <transition name="createParty">
+        <!-- Using default entity-auto service -->
+        <service-call name="create#party.Party"/>
+        <default-response url="."/>
+    </transition>
+
+    <!-- ================= ACTIONS ================= -->
+    <actions>
+        <entity-find entity-name="party.Party" list="partyList">
+            <search-form-inputs/>
+        </entity-find>
+    </actions>
+
+    <!-- ================= UI ================= -->
+    <widgets>
+
+        <!-- 🔥 CREATE BUTTON + FORM -->
+        <container-dialog id="CreatePartyDialog" button-text="Create Party">
+
+            <form-single name="CreatePartyForm" transition="createParty">
+
+                <!-- Auto generate fields -->
+                <auto-fields-entity entity-name="party.Party" field-type="edit"/>
+
+                <!-- Submit button -->
+                <field name="submitButton">
+                    <default-field title="Create">
+                        <submit/>
+                    </default-field>
+                </field>
+
+            </form-single>
+
+        </container-dialog>
+
+        <!-- 🔥 LIST -->
+        <form-list name="PartyList" list="partyList" header-dialog="true" skip-form="true">
+
+            <auto-fields-entity entity-name="party.Party" field-type="find-display"/>
+
+        </form-list>
+
+    </widgets>
+
+</screen>
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd">
+
+    <actions>
+        <entity-find entity-name="party.Party" list="partyList">
+            <search-form-inputs/>
+        </entity-find>
+    </actions>
+
+    <widgets>
+
+        <label type="h2" text="All Parties"/>
+
+        <form-list name="PartyList" list="partyList" header-dialog="true">
+
+            <auto-fields-entity entity-name="party.Party" field-type="find-display"/>
+
+        </form-list>
+
+    </widgets>
+
+</screen>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd">
+
+    <!-- 👇 VERY IMPORTANT -->
+    <subscreens default-item="FindParty"/>
+
+    <widgets>
+        <label type="h1" text="Party Application"/>
+
+        <!-- 👇 renders child screen -->
+        <subscreens-active/>
+    </widgets>
+
+</screen>
+
+// Access Execution Context
+def ec = context.ec
+
+// ================= VALIDATION =================
+
+// required fields check
+if (!partyId) {
+    return [errorMessage: "partyId is required"]
+}
+if (!firstName) {
+    return [errorMessage: "firstName is required"]
+}
+if (!lastName) {
+    return [errorMessage: "lastName is required"]
+}
+
+// ================= CHECK PARTY EXISTS =================
+
+def party = ec.entity.find("party.Party")
+        .condition("partyId", partyId)
+        .one()
+
+if (!party) {
+    return [errorMessage: "Party does not exist for partyId: ${partyId}"]
+}
+
+// ================= CREATE PERSON =================
+
+def person = ec.entity.makeValue("party.Person")
+
+// set all incoming fields (dynamic handling)
+person.setFields(context, true, null, null)
+
+// ensure FK mapping
+person.partyId = partyId
+
+// create record
+person.create()
+
+// ================= RESPONSE =================
+
+return [responseMessage: "Person ${firstName} ${lastName} created successfully!"]
+
+<?xml version="1.0" encoding="UTF-8"?>
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/service-definition-3.xsd">
+
+    <!-- 🔥 Create Person Service -->
+    <service verb="create" noun="Person" type="script"
+             location="component://party/service/party/createPerson.groovy" authenticate="false" require-csrf-token="false">
+
+        <!-- ================= INPUT ================= -->
+        <in-parameters>
+
+            <!-- REQUIRED -->
+            <parameter name="partyId" type="String" required="true"/>
+            <parameter name="firstName" type="String" required="true"/>
+            <parameter name="lastName" type="String" required="true"/>
+
+            <!-- OPTIONAL -->
+            <parameter name="dateOfBirth" type="Date"/>
+
+            <!-- allow extra params -->
+            <auto-parameters include="all"/>
+
+        </in-parameters>
+
+        <!-- ================= OUTPUT ================= -->
+        <out-parameters>
+
+            <parameter name="responseMessage" type="String"/>
+
+        </out-parameters>
+
+    </service>
+
+</services>
+
+<resource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/rest-api-3.xsd"
+          name="party" require-authentication="anonymous-all">
+
+    <resource name="person">
+
+        <method type="post">
+            <service name="create#party.Person"/>
+        </method>
+
+    </resource>
+
+</resource>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="party" version="1.0.0"/>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<moqui-conf xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/moqui-conf-3.xsd">
+
+    <screen-facade>
+        <screen location="component://webroot/screen/webroot/apps.xml">
+
+            <subscreens-item name="party"
+                             menu-title="Party"
+                             menu-index="20"
+                             location="component://party/screen/party.xml"/>
+
+        </screen>
+    </screen-facade>
+<!--    <webapp name="webroot">-->
+<!--        <csrf-token enabled="false"/>-->
+<!--    </webapp>-->
+
+</moqui-conf>
